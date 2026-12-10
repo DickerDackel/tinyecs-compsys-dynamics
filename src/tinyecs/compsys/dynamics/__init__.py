@@ -162,7 +162,7 @@ def angle_from_radians(angle):
     {__ANGLE_DOCSTRING_NOTE}
     """
 
-    return angle if use_radians else glm.radians(angle)
+    return angle if use_radians else glm.degrees(angle)
 
 
 def angle_to_degrees(angle):
