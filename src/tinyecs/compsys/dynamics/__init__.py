@@ -459,9 +459,10 @@ def sys_track_propnav(eid: EntityID, prsa: PRSA, momentum: vec2, track: TrackPro
 
 
 __all__ = ['Anchor', 'LerpPosition', 'PRSA', 'TrackDirect', 'TrackPropNav',
-           'angle_from_degrees', 'angle_from_radians', "angle_to_degrees",
-           'angle_to_radians', 'sys_aim_at', 'sys_align_momentum',
-           'sys_align_with', 'sys_anchor', 'sys_friction', 'sys_gravity',
-           'sys_lerp_alpha', 'sys_lerp_angle', 'sys_lerp_momentum',
-           'sys_lerp_position', 'sys_lerp_scale', 'sys_momentum',
-           'sys_reset_prsa_offset', 'sys_track_direct', 'sys_track_propnav']
+           'angle_from_degrees', 'angle_from_radians', "angle_of",
+           "angle_to_degrees", 'angle_to_radians', 'sys_aim_at',
+           'sys_align_momentum', 'sys_align_with', 'sys_anchor',
+           'sys_friction', 'sys_gravity', 'sys_lerp_alpha', 'sys_lerp_angle',
+           'sys_lerp_momentum', 'sys_lerp_position', 'sys_lerp_scale',
+           'sys_momentum', 'sys_reset_prsa_offset', 'sys_track_direct',
+           'sys_track_propnav']
