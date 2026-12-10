@@ -28,6 +28,13 @@ extend_enum(Comp, 'TRACK_PROPNAV')
 
 use_radians = False
 
+__ANGLE_DOCSTRING_NOTE = """
+.. note::
+    Developers are free to decide if they prefer degrees or radians for the
+    project.  To cope with this, ``glm.dynamics.use_radians`` should be set
+    appropriately, so all systems know which type of angle they deal with.
+"""
+
 
 @dataclass
 class Anchor:
@@ -137,73 +144,55 @@ class TrackPropNav:
 
 
 def angle_from_degrees(angle):
-    """Return angle from degrees according to ``use_radians``.
+    f"""Return angle from degrees according to ``use_radians``.
 
     :param angle: The angle in degrees.
     :returns: The engle in the unit specified by ``use_radians``
-
-    Developers are free to decide if they prefer degrees or radians for the
-    project.  To cope with this, ``glm.dynamics.use_radians`` should be set
-    appropriately, so all systems know which type of angle they deal with.
+    {__ANGLE_DOCSTRING_NOTE}
     """
 
     return glm.radians(angle) if use_radians else angle
 
 
 def angle_from_radians(angle):
-    """Return angle from radians according to ``use_radians``.
+    f"""Return angle from radians according to ``use_radians``.
 
     :param angle: The angle in radians.
     :returns: The engle in the unit specified by ``use_radians``
-
-    Developers are free to decide if they prefer degrees or radians for the
-    project.  To cope with this, ``glm.dynamics.use_radians`` should be set
-    appropriately, so all systems know which type of angle they deal with.
+    {__ANGLE_DOCSTRING_NOTE}
     """
 
     return angle if use_radians else glm.radians(angle)
 
 
 def angle_to_degrees(angle):
-    """Return angle according to ``use_radians`` in degrees.
+    f"""Return angle according to ``use_radians`` in degrees.
 
     :param angle: The angle depending on ``use_radians``
     :returns: The angle in degrees
-
-    .. note:: Developers are free to decide if they prefer degrees or radians
-        for the project.  To cope with this, ``glm.dynamics.use_radians``
-        should be set appropriately, so all systems know which type of angle
-        they deal
+    {__ANGLE_DOCSTRING_NOTE}
     """
 
     return glm.degrees(angle) if use_radians else angle
 
 
 def angle_to_radians(angle):
-    """Return angle according to ``use_radians`` in radians.
+    f"""Return angle according to ``use_radians`` in radians.
 
     :param angle: The angle depending on ``use_radians``
     :returns: The angle in radians
-
-    .. note:: Developers are free to decide if they prefer degrees or radians
-        for the project.  To cope with this, ``glm.dynamics.use_radians``
-        should be set appropriately, so all systems know which type of angle
-        they deal
+    {__ANGLE_DOCSTRING_NOTE}
     """
 
     return angle if use_radians else glm.radians(angle)
 
 
 def angle_of(v: vec2) -> float:
-    """Return the angle of ``v`` in the unit specified by ``use_radians``.
+    f"""Return the angle of ``v`` in the unit specified by ``use_radians``.
 
     :param v: The vector in question
     :return: Angle of ``v`` in either degrees or radians, depending on ``use_radians``
-
-    .. note:: Developers are free to decide if they prefer degrees or radians
-        for the project.  To cope with this, ``glm.dynamics.use_radians``
-        should be set appropriately, so all systems know which type of angle
-        they deal
+    {__ANGLE_DOCSTRING_NOTE}
     """
 
     return angle_from_radians(glm.atan2(v.y, v.x))
