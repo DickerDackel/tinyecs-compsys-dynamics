@@ -1,6 +1,11 @@
 tinyecs-compsys-dynamics
 ========================
 
+.. warning::
+   This is released under the _"release early, release often"_ model, there is
+   a reason the version numbers are so low.  Things are somewhat solid, but
+   expect breakage.
+
 ``tinyecs.compsys.dynamics`` provides systems and components dealing with
 graphic backend independent entity dynamics.
 
