@@ -43,7 +43,11 @@ Registers the following CIDs to ``tinyecs.compsys.Comp``:
 Systems
 -------
 
-.. autofunction:: tinyecs.compsys.dynamics._angle_of
+.. autofunction:: tinyecs.compsys.dynamics.angle_from_degrees
+.. autofunction:: tinyecs.compsys.dynamics.angle_from_radians
+.. autofunction:: tinyecs.compsys.dynamics.angle_to_degrees
+.. autofunction:: tinyecs.compsys.dynamics.angle_to_radians
+.. autofunction:: tinyecs.compsys.dynamics.angle_of
 .. autofunction:: tinyecs.compsys.dynamics.sys_aim_at
 .. autofunction:: tinyecs.compsys.dynamics.sys_align_momentum
 .. autofunction:: tinyecs.compsys.dynamics.sys_align_with

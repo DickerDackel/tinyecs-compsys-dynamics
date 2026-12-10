@@ -26,6 +26,8 @@ extend_enum(Comp, 'PRSA')
 extend_enum(Comp, 'TRACK_DIRECT')
 extend_enum(Comp, 'TRACK_PROPNAV')
 
+use_radians = False
+
 
 @dataclass
 class Anchor:
@@ -117,8 +119,13 @@ class TrackPropNav:
     """Configuration data for proportional navigation tracking
 
     :param target: EntityID of the target to track
-    :param allowed_angle: The turn rate limit in degrees over one second
+    :param allowed_angle: The turn rate limit in angle over one second
     :param splash_radius: Distance at which the target is considered caught
+
+    .. note:: Developers are free to decide if they prefer degrees or radians
+        for the project.  To cope with this, ``glm.dynamics.use_radians``
+        should be set appropriately, so all systems know which type of angle
+        they deal
 
     """
 
@@ -129,15 +136,77 @@ class TrackPropNav:
     # ^ Internal, line of sight during the previous call.
 
 
-def _angle_of(v: vec2) -> float:
-    """Return the angle of ``v`` in degrees, since glm lacks that.
+def angle_from_degrees(angle):
+    """Return angle from degrees according to ``use_radians``.
 
-    :param v: The vector in question
-    :return: Angle of ``v`` in degrees
+    :param angle: The angle in degrees.
+    :returns: The engle in the unit specified by ``use_radians``
 
+    Developers are free to decide if they prefer degrees or radians for the
+    project.  To cope with this, ``glm.dynamics.use_radians`` should be set
+    appropriately, so all systems know which type of angle they deal with.
     """
 
-    return glm.degrees(glm.atan2(v.y, v.x))
+    return glm.radians(angle) if use_radians else angle
+
+
+def angle_from_radians(angle):
+    """Return angle from radians according to ``use_radians``.
+
+    :param angle: The angle in radians.
+    :returns: The engle in the unit specified by ``use_radians``
+
+    Developers are free to decide if they prefer degrees or radians for the
+    project.  To cope with this, ``glm.dynamics.use_radians`` should be set
+    appropriately, so all systems know which type of angle they deal with.
+    """
+
+    return angle if use_radians else glm.radians(angle)
+
+
+def angle_to_degrees(angle):
+    """Return angle according to ``use_radians`` in degrees.
+
+    :param angle: The angle depending on ``use_radians``
+    :returns: The angle in degrees
+
+    .. note:: Developers are free to decide if they prefer degrees or radians
+        for the project.  To cope with this, ``glm.dynamics.use_radians``
+        should be set appropriately, so all systems know which type of angle
+        they deal
+    """
+
+    return glm.degrees(angle) if use_radians else angle
+
+
+def angle_to_radians(angle):
+    """Return angle according to ``use_radians`` in radians.
+
+    :param angle: The angle depending on ``use_radians``
+    :returns: The angle in radians
+
+    .. note:: Developers are free to decide if they prefer degrees or radians
+        for the project.  To cope with this, ``glm.dynamics.use_radians``
+        should be set appropriately, so all systems know which type of angle
+        they deal
+    """
+
+    return angle if use_radians else glm.radians(angle)
+
+
+def angle_of(v: vec2) -> float:
+    """Return the angle of ``v`` in the unit specified by ``use_radians``.
+
+    :param v: The vector in question
+    :return: Angle of ``v`` in either degrees or radians, depending on ``use_radians``
+
+    .. note:: Developers are free to decide if they prefer degrees or radians
+        for the project.  To cope with this, ``glm.dynamics.use_radians``
+        should be set appropriately, so all systems know which type of angle
+        they deal
+    """
+
+    return angle_from_radians(glm.atan2(v.y, v.x))
 
 
 def sys_aim_at(eid: EntityID, prsa: PRSA, aim_at: EntityID) -> None:
@@ -151,7 +220,7 @@ def sys_aim_at(eid: EntityID, prsa: PRSA, aim_at: EntityID) -> None:
 
     pprsa = ecs.comp_of_eid(aim_at, Comp.PRSA)
     delta = pprsa.pos - prsa.pos
-    prsa.rotation = _angle_of(delta)
+    prsa.rotation = angle_of(delta)
 
 
 def sys_align_momentum(eid: EntityID, prsa: PRSA, momentum: vec2, align_momentum: bool):
@@ -167,7 +236,7 @@ def sys_align_momentum(eid: EntityID, prsa: PRSA, momentum: vec2, align_momentum
 
     if not momentum: return
 
-    prsa.rotation = _angle_of(momentum)
+    prsa.rotation = angle_of(momentum)
 
 
 def sys_align_with(eid: EntityID, prsa: PRSA, align_with: EntityID) -> None:
@@ -194,7 +263,7 @@ def sys_anchor(eid: EntityID, prsa: PRSA, anchor: Anchor) -> None:
     """
 
     pprsa = ecs.comp_of_eid(anchor.parent, Comp.PRSA)
-    rad = glm.radians(pprsa.rotation)
+    rad = angle_to_radians(pprsa.rotation)
     real_offset = glm.rotate(anchor.offset, rad) * pprsa.scale
     prsa.pos = pprsa.pos + real_offset
 
@@ -366,7 +435,7 @@ def sys_track_propnav(eid: EntityID, prsa: PRSA, momentum: vec2, track: TrackPro
         return (phi % 360) - 180
 
     los = target - position
-    angle = _angle_of(los)
+    angle = angle_of(los)
     los_phi = normalize(angle)
 
     if glm.length(los) < track.splash_radius:
@@ -384,14 +453,15 @@ def sys_track_propnav(eid: EntityID, prsa: PRSA, momentum: vec2, track: TrackPro
     track._prev_los = los_phi
 
     rotation = min(track.allowed_angle * dt, abs(delta_phi))
-    rad = glm.radians(rotation)
+    rad = angle_to_radians(rotation)
     new_momentum = glm.rotate(momentum, copysign(rad, delta_phi))
     momentum.xy = new_momentum.xy
 
 
 __all__ = ['Anchor', 'LerpPosition', 'PRSA', 'TrackDirect', 'TrackPropNav',
-           'sys_aim_at', 'sys_align_momentum', 'sys_align_with', 'sys_anchor',
-           'sys_friction', 'sys_gravity', 'sys_lerp_alpha', 'sys_lerp_angle',
-           'sys_lerp_momentum', 'sys_lerp_position', 'sys_lerp_scale',
-           'sys_momentum', 'sys_reset_prsa_offset', 'sys_track_direct',
-           'sys_track_propnav']
+           'angle_from_degrees', 'angle_from_radians', "angle_to_degrees",
+           'angle_to_radians', 'sys_aim_at', 'sys_align_momentum',
+           'sys_align_with', 'sys_anchor', 'sys_friction', 'sys_gravity',
+           'sys_lerp_alpha', 'sys_lerp_angle', 'sys_lerp_momentum',
+           'sys_lerp_position', 'sys_lerp_scale', 'sys_momentum',
+           'sys_reset_prsa_offset', 'sys_track_direct', 'sys_track_propnav']
