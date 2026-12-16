@@ -244,11 +244,15 @@ def sys_align_with(eid: EntityID, prsa: PRSA, align_with: EntityID) -> None:
 def sys_anchor(eid: EntityID, prsa: PRSA, anchor: Anchor) -> None:
     """Position the entity relative to its parent.
 
+    .. note::
+
+        The offset angle from the Anchor component is rotated in sync with the
+        parent's angle.
+
     :param eid: The entity ID
     :param prsa: The PRSA transform object of the entity
     :param anchor: The Anchor component containing the parent entity ID and an
         offset vector
-
     """
 
     pprsa = ecs.comp_of_eid(anchor.parent, Comp.PRSA)
