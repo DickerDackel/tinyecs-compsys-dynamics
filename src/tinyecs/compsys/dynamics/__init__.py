@@ -31,8 +31,9 @@ use_radians = False
 __ANGLE_DOCSTRING_NOTE = """
 .. note::
     Developers are free to decide if they prefer degrees or radians for the
-    project.  To cope with this, ``glm.dynamics.use_radians`` should be set
-    appropriately, so all systems know which type of angle they deal with.
+    project.  To cope with this, ``tinyecs.compsys.dynamics.use_radians``
+    should be set appropriately, so all systems know which type of angle they
+    deal with.
 """
 
 
@@ -129,10 +130,11 @@ class TrackPropNav:
     :param allowed_angle: The turn rate limit in angle over one second
     :param splash_radius: Distance at which the target is considered caught
 
-    .. note:: Developers are free to decide if they prefer degrees or radians
-        for the project.  To cope with this, ``glm.dynamics.use_radians``
-        should be set appropriately, so all systems know which type of angle
-        they deal
+    .. note::
+        Developers are free to decide if they prefer degrees or radians for
+        the project.  To cope with this,
+        ``tinyecs.compsys.dynamics.use_radians`` should be set appropriately,
+        so all systems know which type of angle they deal
 
     """
 
