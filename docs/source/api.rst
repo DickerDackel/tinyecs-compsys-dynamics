@@ -41,10 +41,7 @@ Registers the following CIDs to ``tinyecs.compsys.Comp``:
 .. autoclass:: tinyecs.compsys.dynamics.TrackDirect
    :members:
 
-.. autoclass:: tinyecs.compsys.dynamics.TrackPPN
-   :members:
-
-.. autoclass:: tinyecs.compsys.dynamics.TrackTPN
+.. autoclass:: tinyecs.compsys.dynamics.TrackPropNav
    :members:
 
 
