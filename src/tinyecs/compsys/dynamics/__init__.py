@@ -607,13 +607,9 @@ def sys_track_propnav(eid: EntityID, prsa: PRSA, momentum: vec2, track: TrackPro
                 track._target_prev_pos = t_pos
                 return
 
-            t_momentum = track._target_prev_pos - t_pos
-            G.renderer.draw_color = 'cyan'
-            G.renderer.draw_line(t_pos, t_pos + t_momentum)
+            t_momentum = t_pos - track._target_prev_pos
 
         d_momentum = t_momentum - momentum
-        G.renderer.draw_color = 'red'
-        G.renderer.draw_line(m_pos, t_pos)
 
     los = t_pos - m_pos
     los2 = glm.dot(los, los)
@@ -622,7 +618,6 @@ def sys_track_propnav(eid: EntityID, prsa: PRSA, momentum: vec2, track: TrackPro
         ecs.add_component(eid, Comp.IS_KILLED, True)
         return
 
-    rad_turn_rate = angle_to_radians(track.max_turn_rate)
     # This is the actual (TP)PN magic part
     # Turn rate is cross product of los x delta_momentum / dot product of los
     #
@@ -632,11 +627,11 @@ def sys_track_propnav(eid: EntityID, prsa: PRSA, momentum: vec2, track: TrackPro
     # to whatever angle flavour is configured, clamp it, then convert the
     # result back to radians for the rotation.
     los_turn_rate = (los.x * d_momentum.y - los.y * d_momentum.x) / los2
-    rad_required_turn_rate = track.navigation_constant * los_turn_rate
-    deg_required_turn_rate = angle_from_radians(rad_required_turn_rate)
-    clamped_turn_rate = min(track.max_turn_rate, max(track.max_turn_rate, deg_required_turn_rate))
+    required_turn_rate = track.navigation_constant * los_turn_rate
+    rad_max_turn_rate = angle_to_radians(track.max_turn_rate)
+    clamped_turn_rate = min(rad_max_turn_rate, max(-rad_max_turn_rate, required_turn_rate))
 
-    momentum.xy = glm.rotate(momentum, angle_to_radians(clamped_turn_rate * dt))
+    momentum.xy = glm.rotate(momentum, clamped_turn_rate * dt)
 
 
 __all__ = [
