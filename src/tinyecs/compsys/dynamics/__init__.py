@@ -11,6 +11,8 @@ from pgcooldown import LerpThing
 from tinyecs import EntityID
 from tinyecs.compsys import Comp
 
+import patternengine_cookbook.globals as G
+
 # New components checklist:
 #   - Add Enum for component
 #   - Optionally add a component datatype
@@ -40,7 +42,7 @@ extend_enum(Comp, 'TURN')
 
 use_radians = False
 
-__ANGLE_DOCSTRING_NOTE = """
+_ANGLE_DOCSTRING_NOTE = """
 .. note::
     Developers are free to decide if they prefer degrees or radians for the
     project.  To cope with this, ``tinyecs.compsys.dynamics.use_radians``
@@ -170,7 +172,7 @@ class TrackPropNav:
         set to 180.  If you prefer radians, see next note and initialize it
         appropriately (with PI).
 
-    {__ANGLE_DOCSTRING_NOTE}
+    {_ANGLE_DOCSTRING_NOTE}
     """
 
     target: EntityID
@@ -179,7 +181,7 @@ class TrackPropNav:
     navigation_constant: float = 5
     ppn: bool = False
 
-    _prev_target_pos: float | None = field(init=False, default_factory=lambda: None)
+    _target_prev_pos: float | None = field(init=False, default_factory=lambda: None)
     # ^ Saved previous target position to calculate target momentum if it's
     # lacking a momentum component
 
@@ -189,7 +191,8 @@ def angle_from_degrees(angle):
 
     :param angle: The angle in degrees.
     :returns: The engle in the unit specified by ``use_radians``
-    {__ANGLE_DOCSTRING_NOTE}
+
+    {_ANGLE_DOCSTRING_NOTE}
     """
 
     return glm.radians(angle) if use_radians else angle
@@ -200,7 +203,8 @@ def angle_from_radians(angle):
 
     :param angle: The angle in radians.
     :returns: The engle in the unit specified by ``use_radians``
-    {__ANGLE_DOCSTRING_NOTE}
+
+    {_ANGLE_DOCSTRING_NOTE}
     """
 
     return angle if use_radians else glm.degrees(angle)
@@ -211,7 +215,8 @@ def angle_to_degrees(angle):
 
     :param angle: The angle depending on ``use_radians``
     :returns: The angle in degrees
-    {__ANGLE_DOCSTRING_NOTE}
+
+    {_ANGLE_DOCSTRING_NOTE}
     """
 
     return glm.degrees(angle) if use_radians else angle
@@ -222,7 +227,8 @@ def angle_to_radians(angle):
 
     :param angle: The angle depending on ``use_radians``
     :returns: The angle in radians
-    {__ANGLE_DOCSTRING_NOTE}
+
+    {_ANGLE_DOCSTRING_NOTE}
     """
 
     return angle if use_radians else glm.radians(angle)
@@ -233,7 +239,8 @@ def angle_of(v: vec2) -> float:
 
     :param v: The vector in question
     :return: Angle of ``v`` in either degrees or radians, depending on ``use_radians``
-    {__ANGLE_DOCSTRING_NOTE}
+
+    {_ANGLE_DOCSTRING_NOTE}
     """
 
     return angle_from_radians(glm.atan2(v.y, v.x))
@@ -486,7 +493,7 @@ def sys_lerp_position(eid: EntityID, lerp: LerpPosition, prsa: PRSA):
     """
 
     progress = lerp.progress
-    prsa.pos = lerp.origin + lerp.direction * progress
+    prsa.pos = lerp.anchor + lerp.direction * progress
     if lerp.progress.finished():
         ecs.remove_component(eid, Comp.LERP_POSITION)
 
@@ -597,14 +604,18 @@ def sys_track_propnav(eid: EntityID, prsa: PRSA, momentum: vec2, track: TrackPro
         # comparing the current target position with the previous frame's
         try:
             t_momentum = ecs.comp_of_eid(track.target, Comp.MOMENTUM)
-        except KeyError:
+        except ecs.UnknownComponentError:
             if track._target_prev_pos is None:
                 track._target_prev_pos = t_pos
                 return
 
-            t_momentum = t_pos - track._target_prev_pos
+            t_momentum = track._target_prev_pos - t_pos
+            G.renderer.draw_color = 'cyan'
+            G.renderer.draw_line(t_pos, t_pos + t_momentum)
 
         d_momentum = t_momentum - momentum
+        G.renderer.draw_color = 'red'
+        G.renderer.draw_line(m_pos, t_pos)
 
     los = t_pos - m_pos
     los2 = glm.dot(los, los)
@@ -625,7 +636,7 @@ def sys_track_propnav(eid: EntityID, prsa: PRSA, momentum: vec2, track: TrackPro
     los_turn_rate = (los.x * d_momentum.y - los.y * d_momentum.x) / los2
     rad_required_turn_rate = track.navigation_constant * los_turn_rate
     deg_required_turn_rate = angle_from_radians(rad_required_turn_rate)
-    clamped_turn_rate = min(track.max_turn_rage, max(track.max_turn_rate, deg_required_turn_rate))
+    clamped_turn_rate = min(track.max_turn_rate, max(track.max_turn_rate, deg_required_turn_rate))
 
     momentum.xy = glm.rotate(momentum, angle_to_radians(clamped_turn_rate * dt))
 
