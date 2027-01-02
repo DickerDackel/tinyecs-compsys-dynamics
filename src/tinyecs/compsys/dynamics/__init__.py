@@ -11,8 +11,6 @@ from pgcooldown import LerpThing
 from tinyecs import EntityID
 from tinyecs.compsys import Comp
 
-import patternengine_cookbook.globals as G
-
 # New components checklist:
 #   - Add Enum for component
 #   - Optionally add a component datatype
